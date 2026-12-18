@@ -19,7 +19,7 @@ TITLE_RE = re.compile(
 SECTIONS = ("What changed", "Why", "How it works", "Evidence", "Risks and limits", "Closes")
 EXEMPT_AUTHORS = {"dependabot[bot]"}
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-CLOSES_RE = re.compile(r"(?i)\b(?:closes|fixes|resolves)\s+#\d+\b|^\s*none\b", re.MULTILINE)
+CLOSES_RE = re.compile(r"(?i)\b(?:closes|fixes|resolves)\s+#\d+\b|^\s*none:\s*\S", re.MULTILINE)
 
 
 def check_title(title: str) -> list[str]:
@@ -56,6 +56,9 @@ def check_body(body: str) -> list[str]:
             errors.append(f"body is missing mandatory section: ## {section}")
         elif not found[section]:
             errors.append(f"body section is empty: ## {section}")
+    present = [s for s in found if s in SECTIONS]
+    if present != [s for s in SECTIONS if s in found]:
+        errors.append("body sections must appear in standard order: " + ", ".join(SECTIONS))
     closes = found.get("Closes", "")
     if closes and not CLOSES_RE.search(closes):
         errors.append("## Closes must contain Closes #N or start with none: plus a reason")
