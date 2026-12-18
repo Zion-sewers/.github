@@ -19,10 +19,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Zion-sewers/.github
-          # Bootstrap: for PRs inside .github itself the checker only exists
-          # on the PR head until this lands, so check out the head there.
-          # Every other repo always runs the checker from main.
-          ref: ${{ github.repository == 'Zion-sewers/.github' && github.event.pull_request.head.sha || 'main' }}
+          # Always the checker from main, including PRs inside .github
+          # itself, so a PR cannot weaken the gate that judges it.
+          ref: main
           path: .org-standard
       - name: Run checker fixture tests
         run: python3 .org-standard/tests/test_check_pr_standard.py

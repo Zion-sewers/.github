@@ -83,6 +83,21 @@ def test_empty_body_fails_every_section():
     assert len([e for e in errors if "missing mandatory section" in e]) == 6
 
 
+
+
+def test_out_of_order_sections_fail():
+    body = GOOD_BODY.replace("## Why", "## Evidence").replace(
+        "## Evidence\n102 tests passed, CI green.", "## Why\n102 tests passed, CI green.", 1)
+    errors = check(GOOD_TITLE, body)
+    assert any("standard order" in e for e in errors), errors
+
+
+def test_closes_bare_none_fails():
+    body = GOOD_BODY.replace("Closes #86", "none")
+    errors = check(GOOD_TITLE, body)
+    assert any("## Closes must contain" in e for e in errors)
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):
