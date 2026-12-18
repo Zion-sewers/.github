@@ -35,6 +35,6 @@ Typography, palette, placements, and asset rules: [brand/BRAND.md](brand/BRAND.m
 
 ## Follow the work
 
-- Blog (canonical): [ShovalBenjer/daily-deep-learning](https://github.com/ShovalBenjer/daily-deep-learning)
+- Blog (canonical): [Zion-sewers/daily-deep-learning](https://github.com/Zion-sewers/daily-deep-learning)
 - Kanban: the Zion project board is the system of record.
 - Releases ship with runnable demos. No demo, no release.

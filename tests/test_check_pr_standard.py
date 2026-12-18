@@ -30,7 +30,7 @@ GOOD_TITLE = "feat(gate): E-0107 Bayesian workflow gates for learned judges"
 
 
 def test_conforming_pr_passes():
-    assert check(GOOD_TITLE, GOOD_BODY, "ShovalBenjer") == []
+    assert check(GOOD_TITLE, GOOD_BODY, "Zion-sewers") == []
 
 
 def test_dependabot_title_passes():
