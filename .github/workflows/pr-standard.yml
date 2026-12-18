@@ -1,0 +1,34 @@
+name: pr-standard
+
+# Reusable workflow: fails a PR whose title breaks the Conventional Commits
+# convention or whose body lacks a mandatory section.
+# Standard: docs/pr-issue-standard.md in this repo.
+# Callers add a thin workflow that uses this file at @main.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pr-standard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the standard and checker
+        uses: actions/checkout@v4
+        with:
+          repository: Zion-sewers/.github
+          # Bootstrap: for PRs inside .github itself the checker only exists
+          # on the PR head until this lands, so check out the head there.
+          # Every other repo always runs the checker from main.
+          ref: ${{ github.repository == 'Zion-sewers/.github' && github.event.pull_request.head.sha || 'main' }}
+          path: .org-standard
+      - name: Run checker fixture tests
+        run: python3 .org-standard/tests/test_check_pr_standard.py
+      - name: Check PR title and body
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 .org-standard/scripts/check_pr_standard.py
