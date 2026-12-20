@@ -2,81 +2,58 @@
 
 Generated from live issue data by `scripts/generate_roadmap.py`.
 Do not edit by hand. Regenerate weekly or after a taxonomy change.
-Last generated: 2026-12-18. Totals: 210 open issues, 40 epics, 17 orphans.
+Last generated: 2026-12-20. Totals: 169 open issues, 42 epics, 22 orphans.
 
 
 ## agentgate
 
-Open issues: 28. type:epic 4, type:research 3, type:story 19, type:subtask 2. Orphans: 1.
+Open issues: 21. type:bug 1, type:epic 4, type:research 2, type:story 13, type:subtask 1. Orphans: 1.
 
 Next three units:
+- #322 [type:bug P0] fix(gate): conformal guarantee transposes the conditional, class quantiles control coverage not selective risk
 - #20 [type:story P2] feat(agentgate): Sabotage-eval admission suite: backdoor + sandbagging, aggregated monitors
 - #23 [type:story P2] feat(agentgate): A_safe(s): explicit allowed-action set between decision and execution
-- #34 [type:story P2] feat(agentgate): Four-phase task lifecycle: authorize -> execute -> settle -> chargeback
 
-### Epic #297: feat(agentgate): epic(gate): Judge calibration, abstention, and verdict stability (3 children)
-- #87 [type:story P2 office:platform] feat(agentgate): Judge calibration ledger: proper scoring rules on a rolling window
-- #105 [type:story P2 office:platform] feat(agentgate): Leave-one-out evidence-stability gate: a verdict that flips on single-evidence ablation must ABSTAIN
-- #106 [type:story P2 office:platform] feat(agentgate): Multimodal judge-disagreement must ABSTAIN: never average away a split panel
+### Epic #297: feat(agentgate): epic(gate): Judge calibration, abstention, and verdict stability (1 children)
+- #322 [type:bug P0 office:platform] fix(gate): conformal guarantee transposes the conditional, class quantiles control coverage not selective risk
 
-### Epic #298: feat(agentgate): epic(execution): Execution safety, action fencing, and lifecycle (14 children)
+### Epic #298: feat(agentgate): epic(execution): Execution safety, action fencing, and lifecycle (11 children)
 - #20 [type:story P2 office:platform] feat(agentgate): Sabotage-eval admission suite: backdoor + sandbagging, aggregated monitors
 - #23 [type:story P2 office:platform] feat(agentgate): A_safe(s): explicit allowed-action set between decision and execution
 - #34 [type:story P2 office:platform] feat(agentgate): Four-phase task lifecycle: authorize -> execute -> settle -> chargeback
 - #42 [type:story P2 office:platform] feat(agentgate): Pre-tooluse deny guard on the agent's own tool calls
 - #44 [type:story P2 office:platform] feat(agentgate): Tiered memory-store gate: deterministic classifiers before the LLM judge
 - #57 [type:story P2 office:platform] feat(agentgate): Structured claim schema: fact requires source ref, opinion is a non-bypassable tag
-- #93 [type:story P2 office:platform] feat(agentgate): Executor-cancellation fencing: post-cancellation thread results quarantined by session identity
-- #94 [type:story P2 office:platform] feat(agentgate): Fan-out input discipline: exceptions-as-values plus judge response-contract validation
-- #122 [type:story P2 office:platform] feat(agentgate): Deliberate judge-rollout policy: staged traffic steps, relative promotion tolerances, minimum-evidence gate, hard rollback at 2x stable error
 - #123 [type:story P2 office:platform] feat(agentgate): Sampling boundary: the decision ledger is exhaustive - only trace payloads may be sampled
 - #124 [type:story P2 office:platform] fix(agentgate): Judge-transport health classification: slow is not dead - startup grace plus consecutive-failure threshold before a judge is declared unreachable
 - #129 [type:story P2 office:platform] feat(agentgate): Session latency decomposition: every multi-step session report splits generation / external / queue time, and an optimisation claim targeting a minor component is flagged misdirected
 - #206 [type:subtask P2 office:platform] fix(agentgate): Online changepoint wiring: mid-run interruption + gate consumption (follow-up of #199)
 - #235 [type:story P2 office:platform] feat(agentgate): [evolution] Stuck-loop tripwire: narrow retry without instrument revision
 
-### Epic #299: feat(agentgate): epic(frontier): Frontier planners and probes (3 children)
+### Epic #299: feat(agentgate): epic(frontier): Frontier planners and probes (2 children)
 - #197 [type:story P3 office:platform] feat(agentgate): Frontier: MCTS-over-git planner (tree search over repo states)
 - #200 [type:story P3 office:platform] feat(agentgate): Frontier: embedding probes — learned support-direction vectors over (claim, evidence)
-- #202 [type:subtask P2 office:platform] feat(agentgate): MCTS git-state adapter: real repo demo (follow-up of #197)
 
-### Epic #300: feat(agentgate): epic(research): Research program and reading transfer (3 children)
+### Epic #300: feat(agentgate): epic(research): Research program and reading transfer (2 children)
 - #244 [type:research P3 office:research] research(agentgate): [research] Keep reading list 2026-10-14: VoI, Bayesian experimental design, POMDP, SMC, EIG, QuestBench
 - #279 [type:research P3 office:research] research(agentgate): Coverage
-- #292 [type:research P3 office:research] research(agentgate): E-0207 Prompt Stability Scoring: judge prompt stability unmeasured, Jev numbers are single-wording point estimates
 
 ### Orphans (no genuine epic fit)
 - #43 [type:story P2] feat(agentgate): [company-vision] Backlog: homeless mechanisms from the source catalog (no natural repo)
 
 ## arena
 
-Open issues: 54. type:epic 3, type:research 1, type:story 47, type:task 3. Orphans: 0.
+Open issues: 25. type:epic 3, type:research 1, type:story 20, type:task 1. Orphans: 0.
 
 Next three units:
 - #54 [type:story P2] feat(arena): Generalization guarantee required for every learned component
-- #55 [type:story P2] fix(arena): Behavior barcodes + regime-change detection over persona traces
-- #59 [type:story P2] fix(arena): Expected-cost regression gate: memoization-adjusted per-request cost model (AIGUIDE ch.11)
+- #66 [type:story P2] fix(arena): Groundedness triangle: coverage / faithfulness / citation-correctness as separate eval axes with hold-fixed disentanglement
+- #88 [type:story P2] feat(arena): Metric-claim alignment gate: the metric must answer the claim
 
-### Epic #164: feat(arena): epic(eval): Eval validity gates (32 children)
+### Epic #164: feat(arena): epic(eval): Eval validity gates (16 children)
 - #35 [type:research P3 office:research] research(arena): Evaluate Xiaomi MiMo 7000+ RL task environments as benchmark substrate
 - #54 [type:story P2 office:platform] feat(arena): Generalization guarantee required for every learned component
-- #59 [type:story P2 office:platform] fix(arena): Expected-cost regression gate: memoization-adjusted per-request cost model (AIGUIDE ch.11)
-- #61 [type:story P2 office:platform] feat(arena): Effective-reasoning-depth scaling: report the depth breakpoint, not a single accuracy number
-- #63 [type:story P2 office:platform] feat(arena): Decoding-stability matrix: repeated-run agreement, flip rate, and single-step cascade injection
-- #64 [type:story P2 office:platform] feat(arena): Capability-elicitation ladder for adversarial evals: report naive vs elicited capability, never elicited-only
-- #65 [type:story P2 office:platform] feat(arena): Sandbagging-detection asymmetry: split detection metrics by sabotage type, never a single headline number
 - #66 [type:story P2 office:platform] fix(arena): Groundedness triangle: coverage / faithfulness / citation-correctness as separate eval axes with hold-fixed disentanglement
-- #68 [type:story P2 office:platform] fix(arena): Partition-boundary failure metrics + leading/lagging signal ordering in eval regressions (eval_5 ch.5)
-- #70 [type:story P2 office:data] fix(arena): Proxy-validity suite: every sensor tested against human-labeled failure cases, false-pass rates reported
-- #73 [type:story P2 office:platform] feat(arena): Malformed/duplicate/reordered call injection: verify fail-closed behavior
-- #75 [type:story P2 office:platform] feat(arena): Error-class-level gates + edge-case budgets: write gates at error classes, not aggregate scores (eval_2 ch.2)
-- #77 [type:story P2 office:platform] feat(arena): Causal-grounding ablation battery: evidence-removal + counterfactual pairs as a separate gate axis
-- #78 [type:story P2 office:platform] feat(arena): Positional hallucination probe: hallucination rate by output token position, length-conditional policy
-- #79 [type:story P2 office:platform] fix(arena): Inference-ladder failure attribution harness (eval_8 ch.8)
-- #81 [type:story P2 office:platform] feat(arena): Boundary-error taxonomy + per-field robustness budgets for extraction eval (eval_9 ch.9)
-- #82 [type:story P2 office:platform] feat(arena): Label-schema consistency audit as an eval pre-gate: schema fault vs model fault (eval_9 ch.9)
-- #83 [type:story P2 office:platform] feat(arena): Stage-substitution honesty: declare substituted pipeline stages, reject end-to-end claims from isolated runs (eval_9 ch.9)
-- #84 [type:story P2 office:platform] feat(arena): Token drop-rate battery: drop rate stratified by sequence length, token position, task type, and serving load
 - #88 [type:story P2 office:platform] feat(arena): Metric-claim alignment gate: the metric must answer the claim
 - #89 [type:story P2 office:platform] feat(arena): Fused-channel ablation eval: no dead channels hiding behind the fusion layer
 - #90 [type:story P2 office:platform] feat(arena): Bounded fan-out: every parallel eval fan-out declares an explicit ceiling with documented rationale
@@ -91,85 +68,43 @@ Next three units:
 - #153 [type:story P2 office:platform] feat(arena): feat(arena): Idea
 - #154 [type:task P2 office:platform] test(arena): Coverage
 
-### Epic #165: feat(arena): epic(retrieval): Retrieval and embedding evaluation (8 children)
-- #67 [type:story P2 office:data] feat(arena): Hard-negative retrieval/embedding eval: recall@K/MRR, under/over-retrieval, drift, modality imbalance
-- #74 [type:story P2 office:data] feat(arena): Contamination triage pipeline: 3-tier overlap detection + versioned holdouts for gate-driving suites (eval_2 ch.2)
-- #85 [type:story P2 office:platform] feat(arena): Dedup-before-aggregation gate: at-least-once trace delivery must not move benchmark scores (system-design notes §12)
-- #86 [type:story P2 office:platform] feat(arena): Query-expansion attribution eval: measure what expansion adds, not just aggregate hit rate
-- #87 [type:story P2 office:platform] feat(arena): RAFT-style distractor-robustness battery: irrelevance-influence score + adversarial near-duplicates
+### Epic #165: feat(arena): epic(retrieval): Retrieval and embedding evaluation (3 children)
 - #93 [type:story P2 office:data] feat(arena): Embedding structure battery: geometric sanity + relation preservation
 - #97 [type:story P2 office:platform] feat(arena): Retrieval-unit self-containment pre-gate: units must be interpretable in isolation
 - #104 [type:story P2 office:platform] feat(arena): Cold-start contamination control: declared warmup probes gate scoring; cold-served cases are quarantined, never scored
 
-### Epic #166: fix(arena): epic(trajectory): Trajectory, process, and failure-mode evaluation (11 children)
-- #55 [type:story P2 office:platform] fix(arena): Behavior barcodes + regime-change detection over persona traces
-- #60 [type:story P2 office:data] fix(arena): Conversational failure signals mined into eval: implicit feedback → gate inputs
-- #62 [type:story P2 office:platform] feat(arena): Step-coherence battery + faithfulness probes: score the trace, not just the answer
-- #69 [type:story P2 office:platform] fix(arena): Evaluator-to-failure-mode selection matrix: cheapest-first evaluator ladder wired into the benchmark harness
-- #71 [type:story P2 office:platform] feat(arena): Dream-state replay harness: recompute sampled historical answers, diff, drift taxonomy
-- #72 [type:task P2 office:platform] test(arena): Verifier false-pass tests: generator and critic agree but both misinterpret
-- #76 [type:task P2 office:platform] test(arena): Pre-deployment dispatch simulation: k=actor-count assignment-concentration readiness test
-- #80 [type:story P2 office:platform] feat(arena): Final-state equivalence grading: grade the state, not the trajectory (eval_8 ch.8)
+### Epic #166: fix(arena): epic(trajectory): Trajectory, process, and failure-mode evaluation (3 children)
 - #92 [type:story P2 office:platform] feat(arena): Decision-hygiene eval axes: grade the process, not the outcome (anti-resulting)
 - #100 [type:story P2 office:platform] fix(arena): Failure-mode lens battery: declared lens -> cover -> nerve summary of trace batches; novel node/edge structure gates the release
 - #101 [type:story P2 office:platform] feat(arena): Scale-separated eval reporting: step/subtask/trajectory strata; end-to-end-only scores cannot gate releases
 
 ## rat
 
-Open issues: 31. type:bug 5, type:epic 3, type:story 23. Orphans: 0.
+Open issues: 8. type:epic 3, type:story 5. Orphans: 0.
 
 Next three units:
-- #135 [type:bug P0] feat(rat): [security] server_command (potentially secret-bearing) is logged to stderr and embedded in JSON/SARIF reports
-- #136 [type:bug P0] feat(rat): [security] to_table truncates findings at 20 in fuzz order — critical findings can be hidden from the default output
-- #132 [type:bug P1] fix(rat): [security] One slow response poisons the whole campaign: timeout kills the server, every later payload scores CRASH
+- #78 [type:story P2] feat(rat): Runtime safety canary probes with consumer-handoff interception + slice-based safety floors (eval_5 ch.5)
+- #79 [type:story P2] feat(rat): Degraded-tool chaos battery: timeouts, partial responses, schema drift, stale context as standard guard scenarios
+- #80 [type:story P2] feat(rat): Choke-point write functions: one function per write channel with allowlists; deny everything else
 
-### Epic #179: feat(rat): epic(guard): Guard correctness and fail-closed behavior (6 children)
-- #95 [type:story P2 office:platform] feat(rat): Rule registry keyed by bare strings in a security repo
-- #132 [type:bug P1 office:platform] fix(rat): [security] One slow response poisons the whole campaign: timeout kills the server, every later payload scores CRASH
-- #133 [type:bug P1 office:platform] feat(rat): [security] info-leak detector false-positives on the fuzzer's own payload keywords reflected by the server
-- #134 [type:bug P1 office:platform] feat(rat): [security] Transport never validates JSON-RPC response ids; unsolicited notifications poison the stream
-- #135 [type:bug P0 office:platform] feat(rat): [security] server_command (potentially secret-bearing) is logged to stderr and embedded in JSON/SARIF reports
-- #136 [type:bug P0 office:platform] feat(rat): [security] to_table truncates findings at 20 in fuzz order — critical findings can be hidden from the default output
+### Epic #179: feat(rat): epic(guard): Guard correctness and fail-closed behavior (0 children)
 
-### Epic #180: feat(rat): epic(evasion): Injection, evasion, and trust boundaries (12 children)
+### Epic #180: feat(rat): epic(evasion): Injection, evasion, and trust boundaries (3 children)
 - #80 [type:story P2 office:platform] feat(rat): Choke-point write functions: one function per write channel with allowlists; deny everything else
-- #81 [type:story P2 office:platform] feat(rat): Trust-tiered source model with cross-tier chain denial
 - #82 [type:story P2 office:platform] feat(rat): Credential-hiding tool mediation: agents request operations, receive results only
-- #83 [type:story P2 office:platform] feat(rat): Idempotency keys on mutating tool calls; RFC 9457 structured errors
-- #87 [type:story P2 office:platform] feat(rat): Embedded-instruction override resistance: split grounding-conflict vs instruction-injection, override-resistance as hard gate
-- #88 [type:story P2 office:platform] feat(rat): Recovery-strategy battery under fault injection (eval_8 ch.8)
 - #89 [type:story P2 office:platform] docs(rat): Document-field reconciliation gates: deterministic validators on extracted structured data before it is trusted (eval_9 ch.9)
-- #92 [type:story P2 office:platform] feat(rat): Rejection-response contract: blocks must cite the fired rule and leak zero evidence
-- #99 [type:story P2 office:platform] fix(rat): Multi-tenant memory scoping fails loudly; cross-user aggregates need a contributor quorum
-- #102 [type:story P2 office:platform] feat(rat): Scope entry-exit oscillation tripwire: flag clauses that enter and leave session scope mid-session
-- #103 [type:story P2 office:platform] feat(rat): Evasion-as-domain-deformation: block-to-allow flips require evasion cost above threshold
-- #104 [type:story P2 office:platform] feat(rat): MCP chaos MITM provider (Rust): deterministic fault injection + flight recorder
 
-### Epic #181: feat(rat): epic(ops): Resilience under fault, load, and chaos (10 children)
+### Epic #181: feat(rat): epic(ops): Resilience under fault, load, and chaos (2 children)
 - #78 [type:story P2 office:platform] feat(rat): Runtime safety canary probes with consumer-handoff interception + slice-based safety floors (eval_5 ch.5)
 - #79 [type:story P2 office:platform] feat(rat): Degraded-tool chaos battery: timeouts, partial responses, schema drift, stale context as standard guard scenarios
-- #85 [type:story P2 office:platform] feat(rat): Safety-outcome taxonomy as moderation contract + per-family jailbreak gates (no blended score) (eval_2 ch.2)
-- #86 [type:story P2 office:platform] fix(rat): Cold-tool triage: disambiguate broken-in-drills vs rare-in-traffic before remediation; expert readiness score
-- #90 [type:story P2 office:platform] feat(rat): Capacity-pressure reroute audit: fallback paths under routing pressure
-- #91 [type:story P2 office:platform] fix(rat): Guard-blind-spot chaos axis: account for client-invisible failures — traffic that never reaches the guard (system-design notes §2.3)
-- #93 [type:story P2 office:platform] feat(rat): Cross-modality emergent-harm probe battery: the late-fusion blind spot
-- #94 [type:story P2 office:platform] feat(rat): Poison-pill shutdown discipline for guard workers; sentinels must be serialization-identity-safe
-- #105 [type:story P2 office:platform] fix(rat): Structured quarantine for suppressed guard scenarios: bug-linked, tracker-reconciled, auto-cleanup on sustained pass
-- #106 [type:story P2 office:platform] feat(rat): Bounded intake backpressure: queue saturation produces an immediate explicit rejection - a guard timeout must never decay into unexamined passage
 
 ## sieve
 
-Open issues: 1. untyped 1. Orphans: 1.
-
-Next three units:
-- #70 [untyped ] ci(standard): sieve has no PR and issue format gate
-
-### Orphans (no genuine epic fit)
-- #70 [untyped ] ci(standard): sieve has no PR and issue format gate
+Open issues: 0. . Orphans: 0.
 
 ## night-rick
 
-Open issues: 93. type:bug 3, type:epic 30, type:research 3, type:story 47, type:task 9, untyped 1. Orphans: 12.
+Open issues: 93. type:bug 3, type:epic 30, type:research 3, type:story 47, type:task 10. Orphans: 12.
 
 Next three units:
 - #57 [type:bug P1] feat(night-rick): flow.py calls a working control dead: the state fingerprint never reads document.documentElement
@@ -299,31 +234,59 @@ Next three units:
 - #106 [type:story P3] feat(night-rick): T16 WSL migration leftovers: repos moved, intent-control-plane authority, sudo, desktop versions
 - #443 [type:research P3] research(night-rick): Evaluate Energy-Based Transformers vs diffusion: learned energy scalar as built-in verifier
 - #455 [type:story P2] feat(night-rick): claude haiku 5.5 issues
-- #458 [untyped ] ci(standard): night-rick has no PR and issue format gate
+- #458 [type:task P1] ci(standard): night-rick has no PR and issue format gate
 
 ## pipeburst
 
-Open issues: 2. type:task 1, untyped 1. Orphans: 2.
+Open issues: 2. type:task 2. Orphans: 2.
 
 Next three units:
+- #49 [type:task P1] ci(standard): pipeburst has no PR and issue format gate
 - #1 [type:task P2] feat(pipeburst): Quick start instructions
-- #49 [untyped ] ci(standard): pipeburst has no PR and issue format gate
 
 ### Orphans (no genuine epic fit)
 - #1 [type:task P2] feat(pipeburst): Quick start instructions
-- #49 [untyped ] ci(standard): pipeburst has no PR and issue format gate
+- #49 [type:task P1] ci(standard): pipeburst has no PR and issue format gate
 
 ## laughtrack
 
-Open issues: 1. untyped 1. Orphans: 1.
+Open issues: 1. type:bug 1. Orphans: 1.
 
 Next three units:
-- #15 [untyped ] ci(standard): laughtrack has no PR and issue format gate
+- #17 [type:bug P1] Claude Code Review fails ~2s after start since Oct 13 (likely expired OAuth token)
 
 ### Orphans (no genuine epic fit)
-- #15 [untyped ] ci(standard): laughtrack has no PR and issue format gate
+- #17 [type:bug P1] Claude Code Review fails ~2s after start since Oct 13 (likely expired OAuth token)
 
 ## harness
 
-Open issues: 0. . Orphans: 0.
+Open issues: 19. type:epic 2, type:research 3, type:task 14. Orphans: 6.
+
+Next three units:
+- #17 [type:task P1] people: load person-spec at dispatch, weekly HR review in self-audit
+- #6 [type:research P2] research(harness): lane capability probe, catalog green is not alive
+- #7 [type:research P2] research(harness): triage conversion is 2 percent, intake is the bug
+
+### Epic #13: feat(people): person-spec schema, 8 distinct agents, Eval HR first slice (4 children)
+- #14 [type:task P2 office:platform] people: evidence emitters for chair, ledger, librarian (zero gate rows today)
+- #15 [type:task P2 office:platform] people: external-judge readings for communication and character consistency
+- #16 [type:task P2 office:platform] people: critique-response tracking from fix-forward rounds
+- #17 [type:task P1 office:platform] people: load person-spec at dispatch, weekly HR review in self-audit
+
+### Epic #19: feat(gate): merge decisions are summaries, not machine-checkable evidence (7 children)
+- #20 [type:task P2 office:platform] feat(gate): review rounds emit no typed evidence bundle
+- #21 [type:task P2 office:platform] feat(gate): no repo enforces the kernel verdict on merge
+- #22 [type:task P2 office:platform] feat(gate): rule consistency claims have no formal evidence type
+- #24 [type:task P2 office:platform] feat(review): live lane probe and LiteLLM Router replace per-script transports
+- #25 [type:task P2 office:platform] feat(ci): reusable workflows and one repo template replace per-repo CI shapes
+- #26 [type:task P2 office:platform] feat(gate): evidence bundle becomes in-toto DSSE attestation with SLSA predicate
+- #27 [type:task P2 office:platform] feat(state): Postgres and DBOS replace flat-file claims, rounds, and ledgers
+
+### Orphans (no genuine epic fit)
+- #6 [type:research P2] research(harness): lane capability probe, catalog green is not alive
+- #7 [type:research P2] research(harness): triage conversion is 2 percent, intake is the bug
+- #8 [type:research P2] research(harness): correction half-life, goldens must grow without Shoval pushing
+- #10 [type:task P2] Hebrew slop scan backed by real lexicon: Hspell validity + wordfreq rarity
+- #11 [type:task P3] English grammar check suite: LanguageTool self-hosted + BLiMP/CoLA judge calibration
+- #12 [type:task P2] Research database wired into triage: OpenAlex + Europe PMC + PubMed
 
