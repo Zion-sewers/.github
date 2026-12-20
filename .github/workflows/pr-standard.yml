@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   pr-standard:
-    runs-on: self-hosted
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}
     steps:
       - name: Check out the standard and checker
         uses: actions/checkout@v4
