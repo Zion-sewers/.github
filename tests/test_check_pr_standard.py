@@ -104,34 +104,105 @@ def test_closes_bare_none_fails():
 # Public callers must stay on ubuntu-latest (hosted minutes are free there
 # and the Default runner group disallows public repositories, so a public
 # job routed to self-hosted queues forever). Both unconditional shapes are
-# therefore defects, in opposite directions. The exact expression is the
-# contract: any other shape fails here and needs its own review, instead
-# of passing silently. This file runs in the pr-standard job itself (from
-# the .org-standard checkout of main), so the contract is enforced on
-# every caller once merged, not only in this repo.
+# therefore defects, in opposite directions.
+#
+# The contract is checked by evaluation, not by string identity: the one
+# admitted value grammar is
+#   ${{ github.event.repository.private && '<label>' || '<label>' }}
+# parsed into its two literals and evaluated under Actions && / ||
+# semantics for both caller visibilities. Swapped literals parse and then
+# evaluate to the inverted pair, which is refused. Any other value shape
+# (unconditional label, quoted scalar, trailing comment, different
+# condition) is refused and needs its own review.
+#
+# The key scan is spelling-complete, because a line-prefix scan is not a
+# YAML parser: a second routing key written as "runs-on":, runs-on :,
+# "runs\u002don":, or inside a second job, and a decoy exact line inside
+# a block scalar, were all accepted by the previous prefix scan
+# (reproduced 2026-12-24, five shapes). Duplicate-key semantics in the
+# Actions parser are not relied on either way: any second occurrence of
+# the key, in any spelling, anywhere in the file, is refused. This file
+# runs in the pr-standard job itself (from the .org-standard checkout of
+# main), so the contract is enforced on every caller once merged, not
+# only in this repo.
+import re as _re
+
 _ROUTING_EXPRESSION = (
     "${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}"
 )
+# Any spelling of the routing key: plain, single/double quoted, space
+# before the colon, explicit-key marker, or a YAML escape for the hyphen
+# inside a double-quoted key.
+_ROUTING_KEY = _re.compile(
+    r"""(?x)
+    (?:
+        (?:^|[\s{,?])
+        ["']?
+        runs (?: - | \\u002[dD] | \\x2[dD] ) on
+        ["']?
+        \s* :
+    |
+        # Explicit-key form: the colon sits on the following line.
+        ^ \s* \? \s* ["']?
+        runs (?: - | \\u002[dD] | \\x2[dD] ) on
+        ["']? \s* $
+    )
+    """,
+    _re.MULTILINE,
+)
+_ROUTING_VALUE = _re.compile(
+    r"^\$\{\{\s*github\.event\.repository\.private"
+    r"\s*&&\s*'([^']*)'\s*\|\|\s*'([^']*)'\s*\}\}$"
+)
+
+
+def _evaluate_routing(value: str, caller_private: bool) -> str:
+    match = _ROUTING_VALUE.match(value)
+    assert match is not None, (
+        f"routing value must match the admitted grammar, got {value!r}"
+    )
+    when_private, when_public = match.groups()
+    # Actions semantics: private (true) && '<label>' yields the label
+    # when it is non-empty; otherwise the || branch yields its label.
+    if caller_private and when_private:
+        return when_private
+    return when_public
 
 
 def _route(workflow_text: str, caller_private: bool) -> str:
-    runs_on = [
-        line.strip().removeprefix("runs-on:").strip()
-        for line in workflow_text.splitlines()
-        if line.strip().startswith("runs-on:")
+    key_lines = [
+        line for line in workflow_text.splitlines() if _ROUTING_KEY.search(line)
     ]
-    assert runs_on == [_ROUTING_EXPRESSION], (
-        f"runs-on must be exactly {_ROUTING_EXPRESSION!r}, got {runs_on!r}"
+    assert len(key_lines) == 1, (
+        f"exactly one routing key in any spelling, got {key_lines!r}"
     )
-    # Actions && / || semantics on the one admitted expression:
-    # private and 'self-hosted' (truthy) -> 'self-hosted';
-    # not private -> 'ubuntu-latest'.
-    return "self-hosted" if caller_private else "ubuntu-latest"
+    line = key_lines[0].strip()
+    assert line.startswith("runs-on:"), (
+        f"routing key must be the plain spelling, got {line!r}"
+    )
+    value = line.removeprefix("runs-on:").strip()
+    pair = (
+        _evaluate_routing(value, caller_private=True),
+        _evaluate_routing(value, caller_private=False),
+    )
+    assert pair == ("self-hosted", "ubuntu-latest"), (
+        f"routing must evaluate to private=self-hosted, "
+        f"public=ubuntu-latest, got {pair!r} from {value!r}"
+    )
+    return pair[0] if caller_private else pair[1]
 
 
 def _workflow_text() -> str:
     root = pathlib.Path(__file__).resolve().parent.parent
     return (root / ".github" / "workflows" / "pr-standard.yml").read_text()
+
+
+def _refused(mutated: str, caller_private: bool = True) -> bool:
+    try:
+        _route(mutated, caller_private=caller_private)
+    except AssertionError:
+        return True
+    return False
 
 
 def test_private_caller_routes_to_self_hosted():
@@ -145,35 +216,64 @@ def test_public_caller_routes_to_ubuntu_latest():
 def test_unconditional_ubuntu_latest_is_refused():
     # The pre-change shape: private jobs never start (billing annotation).
     mutated = _workflow_text().replace(_ROUTING_EXPRESSION, "ubuntu-latest")
-    try:
-        _route(mutated, caller_private=True)
-    except AssertionError:
-        return
-    raise AssertionError("unconditional ubuntu-latest was accepted")
+    assert _refused(mutated), "unconditional ubuntu-latest was accepted"
 
 
 def test_unconditional_self_hosted_is_refused():
     # The first proposed shape: public jobs queue forever (runner group
     # disallows public repositories).
     mutated = _workflow_text().replace(_ROUTING_EXPRESSION, "self-hosted")
-    try:
-        _route(mutated, caller_private=False)
-    except AssertionError:
-        return
-    raise AssertionError("unconditional self-hosted was accepted")
+    assert _refused(mutated, caller_private=False), (
+        "unconditional self-hosted was accepted"
+    )
 
 
 def test_inverted_routing_is_refused():
+    # Parses under the admitted grammar, evaluates to the inverted pair.
     inverted = (
         "${{ github.event.repository.private "
         "&& 'ubuntu-latest' || 'self-hosted' }}"
     )
     mutated = _workflow_text().replace(_ROUTING_EXPRESSION, inverted)
-    try:
-        _route(mutated, caller_private=True)
-    except AssertionError:
-        return
-    raise AssertionError("inverted routing was accepted")
+    assert _refused(mutated), "inverted routing was accepted"
+
+
+def test_second_routing_key_spellings_are_refused():
+    # Each shape was accepted by the previous line-prefix scan. Whether
+    # the Actions parser honors a duplicate key is not assumed: the
+    # contract refuses the ambiguity itself.
+    base = _workflow_text()
+    shapes = {
+        "quoted-key duplicate": base.replace(
+            "    steps:", '    "runs-on": ubuntu-latest\n    steps:'
+        ),
+        "space-before-colon duplicate": base.replace(
+            "    steps:", "    runs-on : ubuntu-latest\n    steps:"
+        ),
+        "unicode-escaped key": base.replace(
+            "    steps:", '    "runs\\u002don": ubuntu-latest\n    steps:'
+        ),
+        "second job quoted key": base
+        + '\n  extra:\n    "runs-on": ubuntu-latest\n'
+        + "    steps:\n      - run: echo hi\n",
+        "explicit-key duplicate": base.replace(
+            "    steps:",
+            "    ? runs-on\n    : ubuntu-latest\n    steps:",
+        ),
+        "flow-mapping second job": base
+        + "\n  extra: {runs-on: ubuntu-latest, steps: [{run: echo hi}]}\n",
+        "block-scalar decoy, quoted real key": base.replace(
+            "runs-on: " + _ROUTING_EXPRESSION, '"runs-on": ubuntu-latest'
+        ).replace(
+            "    steps:",
+            "    steps:\n      - run: |\n          runs-on: "
+            + _ROUTING_EXPRESSION,
+        ),
+    }
+    for name, mutated in shapes.items():
+        assert mutated != base, f"{name}: mutation did not apply"
+        assert _refused(mutated), f"{name} was accepted"
+
 
 
 if __name__ == "__main__":
