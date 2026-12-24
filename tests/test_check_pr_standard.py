@@ -98,6 +98,84 @@ def test_closes_bare_none_fails():
     assert any("## Closes must contain" in e for e in errors)
 
 
+# Runner routing contract for the reusable workflow. Private callers must
+# run on the org self-hosted runner (hosted minutes are exhausted under the
+# $0 Actions budget, so a private job on ubuntu-latest never starts).
+# Public callers must stay on ubuntu-latest (hosted minutes are free there
+# and the Default runner group disallows public repositories, so a public
+# job routed to self-hosted queues forever). Both unconditional shapes are
+# therefore defects, in opposite directions. The exact expression is the
+# contract: any other shape fails here and needs its own review, instead
+# of passing silently. This file runs in the pr-standard job itself (from
+# the .org-standard checkout of main), so the contract is enforced on
+# every caller once merged, not only in this repo.
+_ROUTING_EXPRESSION = (
+    "${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}"
+)
+
+
+def _route(workflow_text: str, caller_private: bool) -> str:
+    runs_on = [
+        line.strip().removeprefix("runs-on:").strip()
+        for line in workflow_text.splitlines()
+        if line.strip().startswith("runs-on:")
+    ]
+    assert runs_on == [_ROUTING_EXPRESSION], (
+        f"runs-on must be exactly {_ROUTING_EXPRESSION!r}, got {runs_on!r}"
+    )
+    # Actions && / || semantics on the one admitted expression:
+    # private and 'self-hosted' (truthy) -> 'self-hosted';
+    # not private -> 'ubuntu-latest'.
+    return "self-hosted" if caller_private else "ubuntu-latest"
+
+
+def _workflow_text() -> str:
+    root = pathlib.Path(__file__).resolve().parent.parent
+    return (root / ".github" / "workflows" / "pr-standard.yml").read_text()
+
+
+def test_private_caller_routes_to_self_hosted():
+    assert _route(_workflow_text(), caller_private=True) == "self-hosted"
+
+
+def test_public_caller_routes_to_ubuntu_latest():
+    assert _route(_workflow_text(), caller_private=False) == "ubuntu-latest"
+
+
+def test_unconditional_ubuntu_latest_is_refused():
+    # The pre-change shape: private jobs never start (billing annotation).
+    mutated = _workflow_text().replace(_ROUTING_EXPRESSION, "ubuntu-latest")
+    try:
+        _route(mutated, caller_private=True)
+    except AssertionError:
+        return
+    raise AssertionError("unconditional ubuntu-latest was accepted")
+
+
+def test_unconditional_self_hosted_is_refused():
+    # The first proposed shape: public jobs queue forever (runner group
+    # disallows public repositories).
+    mutated = _workflow_text().replace(_ROUTING_EXPRESSION, "self-hosted")
+    try:
+        _route(mutated, caller_private=False)
+    except AssertionError:
+        return
+    raise AssertionError("unconditional self-hosted was accepted")
+
+
+def test_inverted_routing_is_refused():
+    inverted = (
+        "${{ github.event.repository.private "
+        "&& 'ubuntu-latest' || 'self-hosted' }}"
+    )
+    mutated = _workflow_text().replace(_ROUTING_EXPRESSION, inverted)
+    try:
+        _route(mutated, caller_private=True)
+    except AssertionError:
+        return
+    raise AssertionError("inverted routing was accepted")
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):
