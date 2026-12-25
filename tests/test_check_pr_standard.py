@@ -115,38 +115,44 @@ def test_closes_bare_none_fails():
 # (unconditional label, quoted scalar, trailing comment, different
 # condition) is refused and needs its own review.
 #
-# The key scan is spelling-complete, because a line-prefix scan is not a
-# YAML parser: a second routing key written as "runs-on":, runs-on :,
-# "runs\u002don":, or inside a second job, and a decoy exact line inside
-# a block scalar, were all accepted by the previous prefix scan
-# (reproduced 2026-12-24, five shapes). Duplicate-key semantics in the
-# Actions parser are not relied on either way: any second occurrence of
-# the key, in any spelling, anywhere in the file, is refused. This file
-# runs in the pr-standard job itself (from the .org-standard checkout of
-# main), so the contract is enforced on every caller once merged, not
-# only in this repo.
+# The key scan does not claim to detect every YAML spelling of the key.
+# That claim was made in the previous version and was refuted in review
+# (2026-12-24): a double-quoted key with an escape for a letter, such as
+# "runs-o\u006e":, was accepted as a second routing key, and so were an
+# anchor/alias key and a case variant (reproduced 2026-12-25). A regex
+# over YAML spellings is an open set and loses that game.
+#
+# Instead the contract admits a closed subset of YAML for this one file
+# and refuses everything outside it, unparsed: no backslash escapes, no
+# tabs, no anchors or aliases, no tags, no merge keys, no explicit keys,
+# no flow mappings, no extra documents, no job-level uses. Inside that
+# subset a key can only be written plain or quoted literally, so the
+# scan below (case-insensitive, quoted or plain, space before the colon,
+# anywhere in the file) counts every routing key the subset can express.
+# A future edit that needs a refused mechanism needs its own review and
+# a contract change, which is the point: fail closed, never guess.
+# Duplicate-key semantics in the Actions parser are not relied on: any
+# second routing key in the admitted subset is refused, and every
+# mechanism that could encode one outside the subset is refused too.
+# This file runs in the pr-standard job itself (from the .org-standard
+# checkout of main), so the contract is enforced on every caller once
+# merged, not only in this repo.
 import re as _re
 
 _ROUTING_EXPRESSION = (
     "${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}"
 )
-# Any spelling of the routing key: plain, single/double quoted, space
-# before the colon, explicit-key marker, or a YAML escape for the hyphen
-# inside a double-quoted key.
+# One routing key inside the admitted subset: plain or literally quoted,
+# any case, optional space before the colon, at line start, after flow
+# punctuation (flow itself is refused below; counted anyway), or as an
+# explicit key (also refused below; counted anyway).
 _ROUTING_KEY = _re.compile(
-    r"""(?x)
-    (?:
-        (?:^|[\s{,?])
-        ["']?
-        runs (?: - | \\u002[dD] | \\x2[dD] ) on
-        ["']?
-        \s* :
-    |
-        # Explicit-key form: the colon sits on the following line.
-        ^ \s* \? \s* ["']?
-        runs (?: - | \\u002[dD] | \\x2[dD] ) on
-        ["']? \s* $
-    )
+    r"""(?ix)
+    (?:^|[\s{,?])
+    ["']?
+    runs-on
+    ["']?
+    \s* :
     """,
     _re.MULTILINE,
 )
@@ -154,6 +160,39 @@ _ROUTING_VALUE = _re.compile(
     r"^\$\{\{\s*github\.event\.repository\.private"
     r"\s*&&\s*'([^']*)'\s*\|\|\s*'([^']*)'\s*\}\}$"
 )
+# Mechanisms outside the admitted subset, each refused wherever it
+# appears in the file. The current workflow uses none of them; its only
+# braces and ampersands are the routing expression itself.
+_FORBIDDEN = (
+    ("backslash escape", _re.compile(r"\\")),
+    ("tab character", _re.compile(r"\t")),
+    ("alias or glob marker '*'", _re.compile(r"\*")),
+    ("tag marker '!'", _re.compile(r"!")),
+    ("merge key '<<'", _re.compile(r"<<")),
+    ("anchor '&' outside the routing expression", _re.compile(r"(?<!&)&(?!&)")),
+    ("explicit key '?'", _re.compile(r"^\s*\?\s", _re.MULTILINE)),
+    ("extra document marker", _re.compile(r"^(?:---|\.\.\.)\s*$", _re.MULTILINE)),
+    ("job-level uses", _re.compile(r"^    uses:", _re.MULTILINE)),
+    ("duplicate jobs key", _re.compile(r"^jobs:", _re.MULTILINE)),
+)
+
+
+def _assert_admitted_subset(workflow_text: str) -> None:
+    for name, pattern in _FORBIDDEN:
+        hits = pattern.findall(workflow_text)
+        limit = 1 if name == "duplicate jobs key" else 0
+        assert len(hits) <= limit, (
+            f"workflow uses a refused mechanism: {name} "
+            f"({len(hits)} occurrence(s)); extending the admitted "
+            f"subset needs its own review"
+        )
+    # Flow mappings: braces are admitted only as the expression
+    # delimiters ${{ and }}.
+    stripped = workflow_text.replace("${{", "").replace("}}", "")
+    assert "{" not in stripped and "}" not in stripped, (
+        "workflow uses a refused mechanism: flow mapping brace "
+        "outside the routing expression"
+    )
 
 
 def _evaluate_routing(value: str, caller_private: bool) -> str:
@@ -170,6 +209,7 @@ def _evaluate_routing(value: str, caller_private: bool) -> str:
 
 
 def _route(workflow_text: str, caller_private: bool) -> str:
+    _assert_admitted_subset(workflow_text)
     key_lines = [
         line for line in workflow_text.splitlines() if _ROUTING_KEY.search(line)
     ]
@@ -262,6 +302,28 @@ def test_second_routing_key_spellings_are_refused():
         ),
         "flow-mapping second job": base
         + "\n  extra: {runs-on: ubuntu-latest, steps: [{run: echo hi}]}\n",
+        "escaped-letter key": base.replace(
+            "    steps:", '    "runs-o\\u006e": ubuntu-latest\n    steps:'
+        ),
+        "hex-escaped key": base.replace(
+            "    steps:", '    "\\x72uns-on": ubuntu-latest\n    steps:'
+        ),
+        "long-escaped hyphen key": base.replace(
+            "    steps:", '    "runs\\U0000002don": ubuntu-latest\n    steps:'
+        ),
+        "anchor-alias key": base.replace(
+            "    steps:",
+            "    x-anchor: &k runs-on\n    *k : ubuntu-latest\n    steps:",
+        ),
+        "case-variant key": base.replace(
+            "    steps:", "    Runs-On: ubuntu-latest\n    steps:"
+        ),
+        "tagged key": base.replace(
+            "    steps:", "    !!str runs-on: ubuntu-latest\n    steps:"
+        ),
+        "merge-key second job": base
+        + "\n  extra:\n    <<: *base\n    steps:\n      - run: echo hi\n",
+        "second document": base + "\n---\njobs:\n  extra:\n    runs-on: ubuntu-latest\n",
         "block-scalar decoy, quoted real key": base.replace(
             "runs-on: " + _ROUTING_EXPRESSION, '"runs-on": ubuntu-latest'
         ).replace(
